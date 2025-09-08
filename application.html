@@ -1,0 +1,572 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Database System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .form-card:hover::before {
+            left: 100%;
+        }
+
+        .form-title {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+            to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8); }
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 20px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .error-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .success-page {
+            text-align: center;
+            color: white;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            animation: successPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .success-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .success-message {
+            font-size: 1.2em;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            display: none;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            50% { transform: translateY(-100px) rotate(180deg); opacity: 1; }
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="floating-particles" id="particles"></div>
+
+    <div class="container">
+        <!-- Page 1: Email and Password -->
+        <div class="page active" id="page1">
+            <div class="form-card">
+                <div class="step-indicator">
+                    <div class="step active"></div>
+                    <div class="step"></div>
+                    <div class="step"></div>
+                </div>
+                <h1 class="form-title">Welcome</h1>
+                <p class="form-subtitle">Create your account</p>
+                <form id="emailForm">
+                    <div class="input-group">
+                        <input type="email" class="input-field" id="email" placeholder="Enter your Gmail" required>
+                        <div class="input-icon">📧</div>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" class="input-field" id="password" placeholder="Create password" required>
+                        <div class="input-icon">🔒</div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        Continue
+                        <div class="loading-spinner" id="loading1"></div>
+                    </button>
+                    <div class="error-message" id="error1"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Page 2: Username -->
+        <div class="page" id="page2">
+            <div class="form-card">
+                <div class="step-indicator">
+                    <div class="step active"></div>
+                    <div class="step active"></div>
+                    <div class="step"></div>
+                </div>
+                <h1 class="form-title">Almost There</h1>
+                <p class="form-subtitle">Choose your username</p>
+                <form id="usernameForm">
+                    <div class="input-group">
+                        <input type="text" class="input-field" id="username" placeholder="Enter username" required>
+                        <div class="input-icon">👤</div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        Complete Registration
+                        <div class="loading-spinner" id="loading2"></div>
+                    </button>
+                    <div class="error-message" id="error2"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Page 3: Success -->
+        <div class="page" id="page3">
+            <div class="form-card success-page">
+                <div class="step-indicator">
+                    <div class="step active"></div>
+                    <div class="step active"></div>
+                    <div class="step active"></div>
+                </div>
+                <div class="success-icon">✅</div>
+                <h1 class="success-title">Login Successful!</h1>
+                <p class="success-message">Welcome to your dashboard, <span id="welcomeUser"></span>!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated Database
+        class Database {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('users') || '[]');
+            }
+
+            createUser(email, password, username) {
+                const user = {
+                    id: Date.now(),
+                    email: email,
+                    password: password, // In real app, this would be hashed
+                    username: username,
+                    createdAt: new Date().toISOString()
+                };
+                this.users.push(user);
+                localStorage.setItem('users', JSON.stringify(this.users));
+                return user;
+            }
+
+            findUserByEmail(email) {
+                return this.users.find(user => user.email === email);
+            }
+
+            findUserByUsername(username) {
+                return this.users.find(user => user.username === username);
+            }
+        }
+
+        // Initialize database
+        const db = new Database();
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Page transition function
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            setTimeout(() => {
+                document.getElementById(pageId).classList.add('active');
+            }, 300);
+        }
+
+        // Show error message
+        function showError(errorId, message) {
+            const errorElement = document.getElementById(errorId);
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            setTimeout(() => {
+                errorElement.classList.remove('show');
+            }, 3000);
+        }
+
+        // Show loading spinner
+        function showLoading(loadingId, show) {
+            const spinner = document.getElementById(loadingId);
+            const button = spinner.closest('.submit-btn');
+            if (show) {
+                spinner.style.display = 'block';
+                button.style.pointerEvents = 'none';
+                button.style.opacity = '0.7';
+            } else {
+                spinner.style.display = 'none';
+                button.style.pointerEvents = 'auto';
+                button.style.opacity = '1';
+            }
+        }
+
+        // Validate email format
+        function isValidEmail(email) {
+            return /^[^\s@]+@gmail\.com$/i.test(email);
+        }
+
+        // Handle email and password form
+        document.getElementById('emailForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            // Validation
+            if (!isValidEmail(email)) {
+                showError('error1', 'Please enter a valid Gmail address');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('error1', 'Password must be at least 6 characters long');
+                return;
+            }
+
+            // Check if user already exists
+            if (db.findUserByEmail(email)) {
+                showError('error1', 'This email is already registered');
+                return;
+            }
+
+            // Show loading and simulate processing
+            showLoading('loading1', true);
+            
+            setTimeout(() => {
+                showLoading('loading1', false);
+                // Store temporary data
+                sessionStorage.setItem('tempEmail', email);
+                sessionStorage.setItem('tempPassword', password);
+                showPage('page2');
+            }, 1500);
+        });
+
+        // Handle username form
+        document.getElementById('usernameForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+
+            // Validation
+            if (username.length < 3) {
+                showError('error2', 'Username must be at least 3 characters long');
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                showError('error2', 'Username can only contain letters, numbers, and underscores');
+                return;
+            }
+
+            // Check if username already exists
+            if (db.findUserByUsername(username)) {
+                showError('error2', 'This username is already taken');
+                return;
+            }
+
+            // Show loading and simulate processing
+            showLoading('loading2', true);
+            
+            setTimeout(() => {
+                showLoading('loading2', false);
+                
+                // Get temporary data and create user
+                const email = sessionStorage.getItem('tempEmail');
+                const password = sessionStorage.getItem('tempPassword');
+                
+                const user = db.createUser(email, password, username);
+                
+                // Clean up temporary data
+                sessionStorage.removeItem('tempEmail');
+                sessionStorage.removeItem('tempPassword');
+                
+                // Show success page
+                document.getElementById('welcomeUser').textContent = username;
+                showPage('page3');
+            }, 1500);
+        });
+
+        // Input field animations
+        document.querySelectorAll('.input-field').forEach(field => {
+            field.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            field.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Initialize particles on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+        });
+
+        // Add some interactive effects
+        document.querySelectorAll('.form-card').forEach(card => {
+            card.addEventListener('mousemove', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
